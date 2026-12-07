@@ -98,8 +98,10 @@ vendor/bin/contao-console wertungsportal:archiv-import wp
 vendor/bin/contao-console wertungsportal:archiv-personen
 ```
 
-6. `contao:migrate` für die neue Spalte `tl_member.wertungsarchiv`, dann beim eigenen
-   Mitglied **Zugriff auf das Wertungsarchiv** anhaken (Mitglieder → Bearbeiten → Wertungsarchiv).
+6. `contao:migrate` für die neuen Spalten `tl_member.wertungsarchiv`, `wertungsarchiv_kennung`,
+   `wertungsarchiv_freigabe` und `wertungsarchiv_fremde`, dann beim eigenen Mitglied **Zugriff auf
+   das Wertungsarchiv** anhaken und die eigene NU- oder G-Nummer eintragen (Mitglieder → Bearbeiten →
+   Wertungsarchiv).
 
 Der Import prüft vorher das Prüfergebnis der Aufbereitung und die SHA-256 jeder Liste
 (`--ohne-pruefsumme` schaltet Letzteres ab), übernimmt Turniere, Personen samt Kanten und
@@ -109,9 +111,35 @@ bleiben), die Kartei des Archivs wird ersetzt. `--nur=kartei` übernimmt einzeln
 ## Wer das Archiv sieht
 
 Niemand, solange es erprobt wird (Frank Binding, 18.11.2026) — außer angemeldeten Mitgliedern,
-bei denen in `tl_member` der Schalter **Zugriff auf das Wertungsarchiv** gesetzt ist. Jede
-Stelle der Ausgabe fragt `Wertungsarchiv\Zugriff::erlaubt()`; ohne eingerichtete Datenbank ist
-die Antwort immer nein.
+bei denen in `tl_member` der Schalter **Zugriff auf das Wertungsarchiv** gesetzt ist. Ohne
+eingerichtete Datenbank ist die Antwort immer nein.
+
+Freigaben (Frank, 07.12.2026). Alle Felder stehen unter Mitglieder → Bearbeiten → Wertungsarchiv
+und erscheinen, sobald der Schalter gesetzt ist; das Mitglied selbst kann sie nicht ändern.
+
+| Feld | Wirkung |
+| --- | --- |
+| Zugriff auf das Wertungsarchiv | Archivturniere (`turniere/A…`, ELOBASE-Codes) ganz; Archivdaten von Personen nur die eigenen |
+| Eigene NU- oder G-Nummer | ordnet das Konto seiner Gesamtperson zu: NU-Nummer oder, für Spieler ohne NU-Nummer, die G-Nummer aus der Adresse ihrer Archiv-Karteikarte `spieler/G…` (Frank, 07.12.2026). Leer: über die E-Mail des Kontos, wenn **genau ein** Spieler sie als E-Mail 1 oder 2 führt (eine geteilte Familienadresse ordnet niemanden zu) |
+| Eigene Wertungsarchiv-Daten freigeben | andere mit „Zugriff auf fremde“ dürfen die Daten dieses Mitglieds sehen (wirkt nur mit Schalter und bei nicht deaktiviertem Konto) |
+| Zugriff auf fremde Wertungsarchiv-Daten | zusätzlich die Archivdaten aller, die freigegeben haben |
+
+„Archivdaten einer Person“ sind die älteren Turniere auf der Karteikarte `spieler/NU…`, die
+Archiv-Karteikarte `spieler/G…` und die Archivtreffer der Spielersuche. Ohne Recht bleibt die
+Karteikarte wie in 1.x, `spieler/G…` endet ohne Karteikarte, Archivtreffer fehlen.
+
+Technik: Archivturniere fragen `Wertungsarchiv\Zugriff::erlaubt()`, Personendaten
+`Zugriff::darfPerson(<Gesamtperson>)`. Die Regel selbst steht ohne Datenbank in
+`Zugriff::entscheide()` und `Zugriff::kennung()` (`tests/Wertungsarchiv/ZugriffTest.php`). Die
+NU-Nummer führt über `archiv_person` (Archiv `wp`, Kennung `N:NU…`), sonst über
+`archiv_gesamtperson.nu_id` zur Gesamtperson (`Archiv::gesamtNachNuListe()`). Eigene und
+freigegebene Gesamtpersonen werden einmal je Seitenaufruf ermittelt. Fehlen die Spalten (vor
+`contao:migrate`), zeigt `darfPerson()` nichts und schreibt ins Systemprotokoll.
+
+Eine G-Nummer IST die Nummer der Gesamtperson; ob es sie gibt, wird nicht geprüft (eine unbekannte
+Nummer wird nie gefragt). Gesamtpersonen ohne NU-Nummer sieht nur, wer ihre G-Nummer im Konto
+trägt oder sie — mit Freigabe dieses Kontos — als fremde sehen darf. Die Reklamationen im Archiv prüfen
+weiter `erlaubt()`; ihr Kontext ist signiert und entsteht nur auf einer erlaubten Karteikarte.
 
 ## Gesamtpersonen (Etappe 2)
 
@@ -322,6 +350,7 @@ entfallene Kante grau und ohne Knopf. Die Spalte `gesehen` kam mit Schemafassung
 
 - Etappe 1 (Datenbank, Schema, Import): umgesetzt, lokal mit der vollen Übergabe geprüft.
 - Etappe 2: Gesamtpersonen, Schalter in tl_member, Backend-Ansicht mit Ablehnen/Bestätigen von Kanten.
+- Freigaben (07.12.2026): eigene Daten, Freigabe, Zugriff auf fremde; geprüft in contao-test-413.
 - Etappe 3: Karteikarte mit älteren Turnieren, Archiv-Karteikarte G<Nummer>, Archivtreffer in der
   Spielersuche, Archivturniere A<Nummer> und ELOBASE-Codes. Ergebnisse als Kreuztabelle oder
   Rundenansicht. Archivwerte im DWZ-Diagramm. Archivsymbol in der Spalte Nr./Quelle, Spalten E

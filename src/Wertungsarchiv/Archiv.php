@@ -81,6 +81,50 @@ class Archiv
     }
 
     /**
+     * Gesamtpersonen zu mehreren NU-Nummern auf einmal (Freigaben, ab 2.0.0).
+     *
+     * Gesucht wird über die Portalperson `N:<NU-Nummer>` in archiv_person, nicht
+     * nur über archiv_gesamtperson.nu_id: Eine Gesamtperson kann mehrere
+     * NU-Nummern haben (Wiedereintritt mit neuer Nummer), nu_id nennt nur eine.
+     * Wer eine der Nummern hat, gehört zur Gesamtperson. Als Rückfall zählt
+     * nu_id selbst (Gesamtperson ohne eigene Portalzeile).
+     *
+     * @param array<int,string> $nuIds NU-Nummern, z. B. „NU4005028"
+     *
+     * @return array<string,int> NU-Nummer => Nummer der Gesamtperson; unbekannte fehlen
+     */
+    public function gesamtNachNuListe(array $nuIds): array
+    {
+        $nuIds = array_values(array_unique(array_filter(array_map('strval', $nuIds), static function (string $nu): bool {
+            return 1 === preg_match('/^NU\d+$/', $nu);
+        })));
+
+        if (!$nuIds) {
+            return array();
+        }
+
+        $treffer = array();
+        $kennungen = array_map(static function (string $nu): string { return 'N:'.$nu; }, $nuIds);
+        $platzhalter = implode(',', array_fill(0, \count($nuIds), '?'));
+
+        foreach ($this->db->fetchAllAssociative('SELECT kennung, gesamt_id FROM archiv_person WHERE archiv = \'wp\' AND kennung IN ('.$platzhalter.') AND gesamt_id IS NOT NULL', $kennungen) as $zeile) {
+            $treffer[substr((string) $zeile['kennung'], 2)] = (int) $zeile['gesamt_id'];
+        }
+
+        $fehlend = array_values(array_diff($nuIds, array_keys($treffer)));
+
+        if ($fehlend) {
+            $platzhalter = implode(',', array_fill(0, \count($fehlend), '?'));
+
+            foreach ($this->db->fetchAllAssociative('SELECT id, nu_id FROM archiv_gesamtperson WHERE nu_id IN ('.$platzhalter.')', $fehlend) as $zeile) {
+                $treffer[(string) $zeile['nu_id']] = (int) $zeile['id'];
+            }
+        }
+
+        return $treffer;
+    }
+
+    /**
      * Eine Gesamtperson.
      *
      * @param int $id Nummer der Gesamtperson

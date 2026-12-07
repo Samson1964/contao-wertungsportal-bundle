@@ -10,6 +10,12 @@
 * Add: Gesamtpersonen aus den Kanten der Brücke: `wertungsportal:archiv-personen`
 * Add: Schalter **Zugriff auf das Wertungsarchiv** in tl_member (contao:migrate) — die Ausgabe
   des Archivs sehen nur angemeldete Mitglieder mit diesem Schalter
+* Add: **Freigaben im Wertungsarchiv** (TODO 07.12.2026): Mit dem Schalter sieht ein Mitglied die
+  Archivturniere ganz, die Archivdaten von Personen (Karteikarte, Archiv-Karteikarte, Archivtreffer der
+  Suche) aber nur die EIGENEN. Neue Felder in tl_member (contao:migrate): **Eigene NU- oder G-Nummer** (G für Spieler ohne NU-Nummer; leer:
+  Zuordnung über die E-Mail des Kontos, wenn genau ein Spieler sie führt), **Eigene Wertungsarchiv-Daten
+  freigeben**, **Zugriff auf fremde Wertungsarchiv-Daten** (zusätzlich die Daten derer, die freigegeben
+  haben). Nur im Backend einstellbar
 * Add: Backend-Modul **Wertungsarchiv**: Überblick, Suche nach Gesamtpersonen, Archivpersonen und
   Kanten einer Gesamtperson, Prüffälle; Kanten ablehnen oder wieder bestätigen
 * Add: Ausgabe des Archivs — nur für Mitglieder mit Zugriff: ältere Turniere aus ELOBASE und DeWIS

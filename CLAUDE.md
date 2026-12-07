@@ -632,6 +632,15 @@ fehlten gegenüber dem Bestand; `clubs?vkz=10100` → leere Liste, HTTP 200.
   beim erneuten Import (nur neu gesetzt). Kartei je Archiv ersetzt (DELETE in Paketen zu 50.000).
 - Entscheidungen Frank 18.11.2026: alle Kanten bestätigt, Ausgabe = jüngste Quelle, monatlich neuer
   Abzug. Details `docs/wertungsarchiv.md`.
+- **Freigaben (Frank, 07.12.2026):** `Zugriff::erlaubt()` nur noch für Archivturniere (und die
+  signierten Reklamationen); Personendaten (Karteikarte, `G…`, Archivtreffer) IMMER über
+  `Zugriff::darfPerson($gesamtId)` — eigene oder, mit `wertungsarchiv_fremde`, freigegebene
+  (`wertungsarchiv_freigabe`). Eigene = Feld `wertungsarchiv_kennung` (NU- oder G-Nummer, `Zugriff::MUSTER`), sonst E-Mail nur bei genau EINEM
+  Spieler (meine Festlegung). Neue Ausgabe mit Personendaten → `darfPerson()`, nie nur `erlaubt()`.
+  Prüfstand-Muster `probe_freigabe.php`: Mitglieder 990046 + 990047/990048 in zurückgerollter
+  Transaktion, Anmeldung per `FrontendUser::loadUserByIdentifier()` + `UsernamePasswordToken` in
+  `security.token_storage` (`contao.security.frontend_user_provider` ist unter 4.13 privat),
+  zwischen Mitgliedern `Zugriff::vergiss()`.
 
 ## Akademische Titel an den Spielernamen (ab 1.59.0)
 

@@ -348,8 +348,9 @@ class Spieler extends \Contao\Module
 	 * (ELOBASE, DeWIS) für die Tabelle der Karteikarte (ab 2.0.0).
 	 *
 	 * Nur für Mitglieder mit dem Schalter „Zugriff auf das Wertungsarchiv"
-	 * (Wertungsarchiv\Zugriff) — für alle anderen bleibt die Karteikarte, wie
-	 * sie war. Turniere, die das Portal oder DeWIS selbst führen, entfallen
+	 * und nur für die eigene oder eine freigegebene Person
+	 * (Wertungsarchiv\Zugriff::darfPerson()) — für alle anderen bleibt die
+	 * Karteikarte, wie sie war. Turniere, die das Portal oder DeWIS selbst führen, entfallen
 	 * (Regel „jüngste Quelle", siehe Wertungsarchiv\Archiv::altkartei()).
 	 *
 	 * Ein Fehler der Archivdatenbank darf die Karteikarte nicht kippen: Er
@@ -381,7 +382,9 @@ class Spieler extends \Contao\Module
 			$archiv = \Schachbulle\ContaoWertungsportalBundle\Wertungsarchiv\Archiv::aus(\Contao\System::getContainer()->get(\Schachbulle\ContaoWertungsportalBundle\Wertungsarchiv\Verbindung::class));
 			$gesamt = $archiv ? $archiv->gesamtNachNu($nuId) : null;
 
-			if (null === $gesamt)
+			// Archivdaten einer Person nur die eigenen oder freigegebene
+			// (Frank, 07.12.2026)
+			if (null === $gesamt || !\Schachbulle\ContaoWertungsportalBundle\Wertungsarchiv\Zugriff::darfPerson($gesamt))
 			{
 				return array();
 			}
@@ -419,7 +422,8 @@ class Spieler extends \Contao\Module
 	/**
 	 * Sucht Spieler, die nur noch im Wertungsarchiv stehen (ab 2.0.0).
 	 *
-	 * Nur für Mitglieder mit Zugriff (Wertungsarchiv\Zugriff). Gefunden werden
+	 * Nur für Mitglieder mit Zugriff, und nur Personen, die das Mitglied sehen
+	 * darf (Wertungsarchiv\Zugriff::darfPerson()). Gefunden werden
 	 * Gesamtpersonen OHNE NU-Nummer — wer eine hat, steht schon in der
 	 * normalen Trefferliste. Ein Fehler der Archivdatenbank kommt ins
 	 * Systemprotokoll, die Suche bleibt dann ohne Archivtreffer.
@@ -448,6 +452,11 @@ class Spieler extends \Contao\Module
 			$seite = \Schachbulle\ContaoWertungsportalBundle\Helper\Helper::getSpielerseiteUrl();
 			$suffix = \Schachbulle\ContaoWertungsportalBundle\Helper\Helper::urlSuffix();
 
+			// Nur Personen, deren Archivdaten das Mitglied sehen darf
+			$treffer = array_values(array_filter($archiv->sucheOhneNu($nachname, $vorname), static function (array $g): bool {
+				return \Schachbulle\ContaoWertungsportalBundle\Wertungsarchiv\Zugriff::darfPerson((int) $g['id']);
+			}));
+
 			return array_map(static function (array $g) use ($seite, $suffix): array {
 				return array(
 					'name'        => (string) $g['name'],
@@ -455,7 +464,7 @@ class Spieler extends \Contao\Module
 					'archive'     => (string) $g['archive'],
 					'link'        => $seite.'/G'.(int) $g['id'].$suffix,
 				);
-			}, $archiv->sucheOhneNu($nachname, $vorname));
+			}, $treffer);
 		}
 		catch (\Throwable $e)
 		{
@@ -474,8 +483,9 @@ class Spieler extends \Contao\Module
 	 * werden Name, Geburtsjahr, Archive und die Kartei nach „jüngster Quelle"
 	 * einschließlich des Portalarchivs (Archiv::altkartei($id, true)).
 	 *
-	 * Ohne Zugriff geschieht nichts: Die Adresse endet wie jede unbekannte
-	 * Spieler-ID ohne Karteikarte.
+	 * Ohne Zugriff auf genau diese Person (Wertungsarchiv\Zugriff::darfPerson())
+	 * geschieht nichts: Die Adresse endet wie jede unbekannte Spieler-ID ohne
+	 * Karteikarte.
 	 *
 	 * @param int $id Nummer der Gesamtperson
 	 *
@@ -487,7 +497,7 @@ class Spieler extends \Contao\Module
 	{
 		global $objPage;
 
-		if (!\Schachbulle\ContaoWertungsportalBundle\Wertungsarchiv\Zugriff::erlaubt())
+		if (!\Schachbulle\ContaoWertungsportalBundle\Wertungsarchiv\Zugriff::darfPerson($id))
 		{
 			return false;
 		}
