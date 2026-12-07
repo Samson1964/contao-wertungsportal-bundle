@@ -666,6 +666,17 @@ Download-Elementen auf schachbund.de. Auftrag: `F:\Nextcloud\cloud.frankhoppeber
   Junction als `files/wertungsportal` und `files/dewis` in beide Testinstallationen; Modul über den Dienst
   rendern (`ModuleModel::setRow()`), Download über `$kernel->handle()`. Junctions danach wieder entfernen.
 
+## Geburtsjahr in den DWZ-Dateien (ab 1.62.0)
+
+- Ab **01.01.2027** leer (Frank, TODO 07.12.2026): CSV- und DOS-Archive des Converters, Swiss-Chess Feld 6
+  (auch reine FIDE-Sätze, alle Fassungen). Spalte/Feld bleibt stehen. NICHT: Originalarchive von nu
+  (Downloader), ältere Dateien. Regel/Stichtag nur in `Helper\Geburtsjahr` (ohne Contao, `GeburtsjahrTest`).
+- Converter: `ohneGeburtsjahr(time())` NACH `modifySpieler()` (Abgleichprotokoll vergleicht weiter), Spalte
+  über die Überschrift; DOS liest die gepackte CSV, braucht also nichts Eigenes. Swiss-Chess-Befehl
+  entscheidet nach `filemtime` der Quell-CSV → `SwissChess::ohneGeburtsjahr()`.
+- Prüfstand (Scratchpad-Muster `geburtsjahr_probe.php`): echte CSV `SwissChess-Dateien/dsb260909/`,
+  100.370 Zeilen → CSV/DOS/LST ohne Geburtsjahr, übrige Felder gleich.
+
 ## Fallstricke / Besonderheiten
 
 - **Überschrift und Linkleiste der Suchmodule (ab 1.50.0):** Spieler, Verein, Verband und Turnier
