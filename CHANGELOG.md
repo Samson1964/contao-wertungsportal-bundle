@@ -61,6 +61,16 @@
   ELOBASE-Zeile fiel bisher ganz von der Karteikarte (298 Zeilen bei 91 Personen); jetzt entfällt sie nur,
   wenn dieselbe Person im DeWIS-Turnier steht
 
+## Version 1.62.0 (2026-12-07)
+
+* Change: **Ab 01.01.2027 kein Geburtsjahr in den DWZ-Dateien** des Bundles. Die Spalte bzw. das
+  Feld bleibt stehen und ist leer: `spieler.csv` der CSV-Archive, Feld 8 der `SPIELER.TXT` der
+  DOS-Archive (die README.TXT sagt es), Feld 6 der Swiss-Chess-Dateien in allen drei Fassungen,
+  auch bei den Sätzen der übrigen FIDE-Spieler. Maßgeblich ist der Stand der Datei (Converter: Tag
+  des Laufs, Swiss-Chess: Datum der Quell-CSV); ältere Dateien und die Originalarchive von nu
+  bleiben unverändert. Regel in `Helper\Geburtsjahr`, Doku in `docs/dwz-dateien.md`. Nach dem
+  Einspielen nichts weiter zu tun (kein migrate, kein assets:install)
+
 ## Version 1.61.1 (2026-11-25)
 
 * Fix: DWZ-Archiv-Suche — „Nachbardateien“ zählt den nächsten Tag mit. Mit 1 und ohne Datei am

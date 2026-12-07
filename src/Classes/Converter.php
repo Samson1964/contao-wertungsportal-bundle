@@ -127,6 +127,10 @@ class Converter
 			// Spieler bearbeiten
 			self::modifySpieler();
 
+			// Ab dem Stichtag ohne Geburtsjahr — erst nach modifySpieler(),
+			// damit das Abgleichprotokoll Abweichungen zur FIDE weiter nennt
+			self::ohneGeburtsjahr(time());
+
 			// Dateien schreiben und packen
 			foreach($this->archive as $archiv)
 			{
@@ -588,6 +592,41 @@ class Converter
 		echo 'Blacklist: '.$entfernt.' Zeile(n) von '.count($gesperrt)." gesperrten Spielern entfernt<br>\n";
 
 		return $entfernt;
+	}
+
+	/**
+	 * Leert ab dem 01.01.2027 die Spalte „Geburtsjahr" der spieler.csv.
+	 *
+	 * Gilt für alles, was der Converter daraus packt: die CSV-Archive und —
+	 * weil packeDos() die gepackte spieler.csv liest — auch Feld 8 der
+	 * SPIELER.TXT in den DOS-Archiven. Die Spalte bleibt stehen (Frank,
+	 * TODO vom 07.12.2026); Regel und Stichtag in Helper\Geburtsjahr.
+	 *
+	 * Die Spalte wird über ihre Überschrift gesucht. Fehlt sie, meldet der
+	 * Lauf das und läßt die Daten unverändert.
+	 *
+	 * @param int $zeit Stand des Laufs als Unix-Zeitstempel
+	 *
+	 * @return bool true, wenn die Spalte geleert wurde
+	 */
+	public function ohneGeburtsjahr($zeit)
+	{
+		if(\Schachbulle\ContaoWertungsportalBundle\Helper\Geburtsjahr::erlaubt((int) $zeit))
+		{
+			return false;
+		}
+
+		if(null === \Schachbulle\ContaoWertungsportalBundle\Helper\Geburtsjahr::spaltennummer($this->spieler[0] ?? array()))
+		{
+			echo "WARNUNG: Spalte Geburtsjahr nicht gefunden, nichts geleert<br>\n";
+
+			return false;
+		}
+
+		$this->spieler = \Schachbulle\ContaoWertungsportalBundle\Helper\Geburtsjahr::leereSpalte($this->spieler);
+		echo "Geburtsjahr geleert (ab ".\Schachbulle\ContaoWertungsportalBundle\Helper\Geburtsjahr::STICHTAG.")<br>\n";
+
+		return true;
 	}
 
 	public function modifySpieler()

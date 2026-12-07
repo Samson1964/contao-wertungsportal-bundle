@@ -149,7 +149,7 @@ SPIELER.TXT - sortiert nach DWZ
     E - EU-Ausländer
     A - Ausländer
     S - Sperre
-- Geburtsjahr
+- Geburtsjahr (ab 01.01.2027 leer)
 - Woche der letzten Turnierauswertung (JJJJWW)
 - DWZ-Index (0-0 bei Restpartien)
 - FIDE-Elozahl

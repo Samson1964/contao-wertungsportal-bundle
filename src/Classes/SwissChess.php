@@ -338,6 +338,15 @@ class SwissChess
 	protected $mindestfelder = 0;
 
 	/**
+	 * Feld 6 (Geburtsjahr) leer lassen — ab dem 01.01.2027 (1.62.0, Regel in
+	 * Helper\Geburtsjahr). Gilt für die Sätze der DSB-Mitglieder UND der
+	 * übrigen FIDE-Spieler. Gesetzt über `ohneGeburtsjahr()`.
+	 *
+	 * @var bool
+	 */
+	protected $ohneGeburtsjahr = false;
+
+	/**
 	 * Erzeugt ein Dateipaar (LST und SWX) aus einem entpackten LV-0-csv.
 	 *
 	 * @param string $quelle   Verzeichnis mit spieler.csv und vereine.csv
@@ -626,7 +635,7 @@ class SwissChess
 		$f[3]  = $this->zahl($elo);
 		$f[4]  = $this->dwzFeld($this->ziffern($this->wert($z, 'dwz')));
 		$f[5]  = self::TITELCODE[$titel] ?? '';
-		$f[6]  = $this->zahl($this->ziffern($this->wert($z, 'geburtsjahr')));
+		$f[6]  = $this->ohneGeburtsjahr ? '' : $this->zahl($this->ziffern($this->wert($z, 'geburtsjahr')));
 		// Die Spielerkennung ist die nuLiga-ID (NU4005017). Die alte Fassung
 		// erwartet hier eine binär kodierte Zahl — die alte PKZ —, und eine
 		// Buchstabenfolge läßt sich so nicht schreiben. Dort bleibt das Feld
@@ -719,7 +728,7 @@ class SwissChess
 		$f[3]  = $this->zahl($this->ziffern((string) $e['rating']));
 		$f[4]  = $this->dwzFeld('');
 		$f[5]  = self::TITELCODE[(string) $e['title']] ?? '';
-		$f[6]  = $this->zahl($this->ziffern((string) $e['birthday']));
+		$f[6]  = $this->ohneGeburtsjahr ? '' : $this->zahl($this->ziffern((string) $e['birthday']));
 		$f[8]  = $this->zahl($this->ziffern((string) $e['fideid']));
 		// Die Elo-Tabelle führt das Geschlecht als M/F, die Datei als M/W
 		$f[10] = ((string) $e['sex'] === 'F') ? 'W' : (string) $e['sex'];
@@ -1643,5 +1652,22 @@ class SwissChess
 	public function setzeFassung($fassung)
 	{
 		$this->fassung = in_array($fassung, array(self::FASSUNG_ALT, self::FASSUNG_ANSI), true) ? $fassung : self::FASSUNG_NEU;
+	}
+
+	/**
+	 * Schaltet das Geburtsjahr (Feld 6) für den nächsten Lauf ab oder an.
+	 *
+	 * Der Befehl entscheidet nach dem Stand der Quell-CSV
+	 * (`Helper\Geburtsjahr::erlaubt()`); ohne Aufruf bleibt das Feld gefüllt
+	 * wie bisher. In der alten Fassung ist ein leeres Feld zulässig — so
+	 * steht es dort schon bei allen Sätzen ohne Geburtsjahr.
+	 *
+	 * @param bool $ohne true = Feld 6 bei allen Sätzen leer lassen
+	 *
+	 * @return void
+	 */
+	public function ohneGeburtsjahr($ohne = true)
+	{
+		$this->ohneGeburtsjahr = (bool) $ohne;
 	}
 }

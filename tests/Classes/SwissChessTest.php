@@ -624,6 +624,38 @@ class SwissChessTest extends TestCase
 		$this->assertSame("D'Avola,Test", $f[0]);
 	}
 
+	/**
+	 * Ab dem 01.01.2027 bleibt Feld 6 (Geburtsjahr) leer — bei Mitgliedern wie
+	 * bei reinen FIDE-Spielern und in beiden Fassungen; alle übrigen Felder
+	 * bleiben, wie sie sind (TODO vom 07.12.2026).
+	 */
+	public function testOhneGeburtsjahr(): void
+	{
+		foreach (array(SwissChess::FASSUNG_NEU, SwissChess::FASSUNG_ALT) as $fassung)
+		{
+			$sc = new SwissChessPruefling();
+			$sc->ordne(self::KOPF_NEU);
+			$sc->setzeFassung($fassung);
+
+			$mit = explode(';', rtrim($sc->zeile($this->csvZeile('1813')), "\r\n"));
+			$fideMit = explode(';', rtrim($sc->fideZeile($this->eloZeile()), "\r\n"));
+			$this->assertNotSame('', $mit[6], $fassung.': vor dem Stichtag gefüllt');
+			$this->assertNotSame('', $fideMit[6], $fassung.': FIDE-Satz vor dem Stichtag gefüllt');
+
+			$sc->ohneGeburtsjahr(true);
+			$ohne = explode(';', rtrim($sc->zeile($this->csvZeile('1813')), "\r\n"));
+			$fideOhne = explode(';', rtrim($sc->fideZeile($this->eloZeile()), "\r\n"));
+
+			$this->assertSame('', $ohne[6], $fassung.': Mitglied ohne Geburtsjahr');
+			$this->assertSame('', $fideOhne[6], $fassung.': FIDE-Spieler ohne Geburtsjahr');
+
+			$mit[6] = '';
+			$fideMit[6] = '';
+			$this->assertSame($mit, $ohne, $fassung.': sonst unverändert');
+			$this->assertSame($fideMit, $fideOhne, $fassung.': FIDE-Satz sonst unverändert');
+		}
+	}
+
 	// ─────────────────────────────────────────────
 	//  Zeichensatz CP437
 	// ─────────────────────────────────────────────

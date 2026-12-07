@@ -142,7 +142,7 @@ NU4005017|C0505|1043|A|Muster,Max|M||1963|202611|1802-45|1850|FM|4711|GER
 | 5 | Name,Vorname | `Name,Vorname` |
 | 6 | Geschlecht (M/W) | `Geschlecht` |
 | 7 | Spielberechtigung | `Spielberechtigung` — von nu derzeit leer |
-| 8 | Geburtsjahr | `Geburtsjahr` |
+| 8 | Geburtsjahr | `Geburtsjahr` — **ab 01.01.2027 leer** |
 | 9 | Woche der letzten Auswertung (JJJJWW) | `Letzte Auswertung` |
 | 10 | DWZ-Index, ohne DWZ **`0-0`** | `DWZ` und `Index` |
 | 11 | FIDE-Elozahl | `FIDE-Elozahl` |
@@ -179,6 +179,32 @@ Frank es in 1.37.0 entschieden und am 15.09.2026 zurückgenommen.
 
 Umgesetzt ist das Format in `Classes/DosFormat.php`, geprüft in
 `tests/Classes/DosFormatTest.php`.
+
+## Geburtsjahr ab 01.01.2027 leer (ab 1.62.0)
+
+Ab dem 01.01.2027 tragen die Dateien, die das Bundle selbst erzeugt, kein
+Geburtsjahr mehr (Frank, TODO vom 07.12.2026). Die Spalte bzw. das Feld bleibt
+stehen und ist nur leer — Programme, die nach Spaltennummern lesen, laufen weiter.
+
+| Datei | Was leer bleibt |
+| --- | --- |
+| CSV-Archive `LV-x-csv_JJJJMMTT.zip` | Spalte `Geburtsjahr` der `spieler.csv` |
+| DOS-Archive `LV-x-dos_JJJJMMTT.zip` | Feld 8 der `SPIELER.TXT`; die README.TXT nennt das |
+| Swiss-Chess-Archive | Feld 6, siehe [Swiss-Chess](swiss-chess.md) |
+
+Nicht betroffen:
+
+* die zwanzig **Originalarchive von nu** (`LV-x-dwzliste_JJJJMMTT.zip`), die
+  `wertungsportal:download` unverändert ablegt — sie tragen das Geburtsjahr, solange
+  nu es liefert;
+* alle Dateien mit einem Stand **vor** dem Stichtag. Sie bleiben, wie sie sind, auch
+  in der DWZ-Archiv-Suche.
+
+Der Converter entscheidet nach dem Tag des Laufs, der Swiss-Chess-Befehl nach dem
+Datum der Quell-CSV. Die Spalte wird über ihre Überschrift gesucht; fehlt sie, meldet
+der Converter das und ändert nichts. Das Abgleichprotokoll mit der FIDE
+(`log_JJJJMMTT.txt`) vergleicht das Geburtsjahr weiter, weil es vor dem Leeren läuft.
+Regel und Stichtag: `Helper\Geburtsjahr`.
 
 ## Was der Converter voraussetzt
 

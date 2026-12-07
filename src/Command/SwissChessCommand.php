@@ -6,6 +6,7 @@ namespace Schachbulle\ContaoWertungsportalBundle\Command;
 
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Schachbulle\ContaoWertungsportalBundle\Classes\SwissChess;
+use Schachbulle\ContaoWertungsportalBundle\Helper\Geburtsjahr;
 use Schachbulle\ContaoWertungsportalBundle\Helper\Helper;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -157,6 +158,8 @@ class SwissChessCommand extends Command
                 $output->writeln('<info>'.$ueberschrift.'</info>');
 
                 $erzeuger = new SwissChess();
+                // Ab 01.01.2027 ohne Geburtsjahr, gemessen am Stand der CSV
+                $erzeuger->ohneGeburtsjahr(!Geburtsjahr::erlaubt($zeit));
                 $erg = $erzeuger->erzeuge(
                     $quelle,
                     $arbeit.'/'.$ordner,

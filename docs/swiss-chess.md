@@ -128,7 +128,7 @@ Zeichensatz **DOS-Codepage 437** (siehe unten).
 | 3 | FIDE-Elo | `FIDE-Elozahl` |
 | 4 | DWZ | `DWZ` |
 | 5 | Titelcode | aus `FIDE-Titel`, siehe unten |
-| 6 | Geburtsjahr | `Geburtsjahr` |
+| 6 | Geburtsjahr | `Geburtsjahr`; **ab 01.01.2027 leer** (siehe unten) |
 | 7 | Spielerkennung | `ID` (`NU4005017`); in der alten Fassung leer |
 | 8 | FIDE-Kennung | `FIDE-ID` |
 | 9 | Mitgliedsnummer | `Mitgliedsnummer` |
@@ -310,6 +310,20 @@ vom 16.08.2023:
 > nachträglich in eine andere Codepage wandelt, zerstört sie: 0x82 ist in
 > windows-1252 ein Anführungszeichen und wird dabei zu 0x60. Der Erzeuger
 > wandelt deshalb ausschließlich die Textfelder.
+
+## Geburtsjahr ab 01.01.2027 leer (ab 1.62.0)
+
+Ab dem 01.01.2027 bleibt Feld 6 bei **allen** Sätzen leer — bei den DSB-Mitgliedern
+und bei den übrigen FIDE-Spielern aus `tl_wertungsportal_elo`, in allen drei
+Fassungen. Das Feld bleibt stehen, die Zeile hat weiter 29 Felder. Maßgeblich ist
+der Stand der Quell-CSV (Dateidatum der `spieler.csv`), nicht der Tag des Laufs:
+Ein Lauf mit `--quelle` auf eine ältere CSV schreibt das Geburtsjahr wie bisher.
+Die Regel steht in `Helper\Geburtsjahr`, gesetzt wird sie über
+`SwissChess::ohneGeburtsjahr()`. In der alten Fassung ist ein leeres Feld schon
+bisher für Sätze ohne Geburtsjahr üblich.
+
+Folge für Turnierleiter: Swiss-Chess kann Altersklassen nicht mehr aus der
+Hintergrunddatei übernehmen.
 
 ## Aufbau der SWX
 
