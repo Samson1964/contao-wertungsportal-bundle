@@ -25,6 +25,11 @@ die Funktion aus.
 
 ## Wann
 
+- **Nach dem Spieler-Import** (ab 1.63.0): Ist der CSV-Import des Mitgliederbestands
+  (`Vereine__Vereinsmitglieder__…`, WP | Personen → CSV-Import) durchgelaufen, wird sofort
+  abgeglichen. Das Ergebnis steht in der Ergebnisbox der Importseite und im Systemprotokoll
+  („… (nach CSV-Import)“). Die Dateien der Spielgenehmigungen lösen nichts aus — sie enthalten
+  keine Adressen. Ohne eingestellte Gruppe erscheint keine Meldung.
 - **Monatlich** über Contaos Cron (`Cron\Mitgliedergruppenabgleich`). Das
   Ergebnis steht mit einer Zeile im Systemprotokoll.
 - **Von Hand:**
@@ -49,9 +54,10 @@ die Funktion aus.
 - Geschrieben wird nur die Gruppenliste der betroffenen Mitglieder. Der
   Änderungszeitpunkt des Kontos bleibt, wie er ist.
 
-Der Abgleich richtet sich nach dem **monatlichen Spieler-Import** (siehe
-Hinweis auf der Backend-Startseite): Erst nach dem Import kennt das
-Wertungsportal neue und geänderte Adressen.
+Erst nach dem **monatlichen Spieler-Import** (siehe Hinweis auf der
+Backend-Startseite) kennt das Wertungsportal neue und geänderte Adressen —
+deshalb läuft der Abgleich gleich danach. Der Monatslauf erfasst zusätzlich
+Konten, die seit dem letzten Import angelegt oder geändert wurden.
 
 ## Einspielen
 

@@ -271,11 +271,22 @@ class PersonenImport extends \Contao\Backend
 		// merken (Datum aus dem Dateinamen = Exportdatum, Fallback jetzt) —
 		// Grundlage für die Backend-Warnung, wenn der nächste Import
 		// überfällig ist — und die temporäre Datei aufräumen
+		$gruppe = '';
+
 		if($fertig)
 		{
 			\Contao\Config::persist('wertungsportal_personimport', $tstamp ?: time());
 			$GLOBALS['TL_CONFIG']['wertungsportal_personimport'] = $tstamp ?: time();
 			if(file_exists($datei)) unlink($datei);
+
+			// Nach dem vollständigen Mitgliederbestand die Mitgliedergruppe für
+			// DSB-Mitglieder abgleichen (Frank, TODO 11.12.2026) — erst jetzt
+			// kennt das Portal alle neuen und geänderten Adressen. Die
+			// Spielgenehmigungs-Dateien enthalten keine Adressen.
+			if($typ == 'mitglieder')
+			{
+				$gruppe = self::mitgliedergruppeAbgleichen();
+			}
 		}
 
 		$this->jsonAntwort(array
@@ -293,7 +304,42 @@ class PersonenImport extends \Contao\Backend
 			'mNeu'           => $ergebnisM['neu'],
 			'mAktualisiert'  => $ergebnisM['aktualisiert'],
 			'mUnveraendert'  => $ergebnisM['unveraendert'],
+			'gruppe'         => $gruppe,
 		));
+	}
+
+	/**
+	 * Gleicht nach dem Import die Mitgliedergruppe für DSB-Mitglieder ab
+	 * (Helper\Mitgliedergruppe, dieselbe Regel wie Cronjob und Befehl).
+	 *
+	 * Das Ergebnis kommt ins Systemprotokoll (bei einem Fehler als ERROR) und
+	 * als Satz zurück an die Importseite. Ein Fehler beim Abgleich darf den
+	 * Import nicht nachträglich scheitern lassen — die Spielerdaten sind zu
+	 * diesem Zeitpunkt schon geschrieben.
+	 *
+	 * @return string Meldung für die Importseite; '' wenn keine Gruppe
+	 *                eingestellt ist (dann gibt es nichts zu berichten)
+	 */
+	protected static function mitgliedergruppeAbgleichen()
+	{
+		try
+		{
+			$ergebnis = \Schachbulle\ContaoWertungsportalBundle\Helper\Mitgliedergruppe::abgleichen();
+		}
+		catch(\Throwable $e)
+		{
+			$ergebnis = array('status' => 'fehler', 'grund' => $e->getMessage());
+		}
+
+		if($ergebnis['status'] == 'aus')
+		{
+			return '';
+		}
+
+		$meldung = \Schachbulle\ContaoWertungsportalBundle\Helper\Mitgliedergruppe::meldung($ergebnis);
+		\Schachbulle\ContaoWertungsportalBundle\Helper\Helper::systemlog('Wertungsportal: '.$meldung.' (nach CSV-Import)', __METHOD__, $ergebnis['status'] == 'ok' ? 'GENERAL' : 'ERROR');
+
+		return $meldung;
 	}
 
 	/**
