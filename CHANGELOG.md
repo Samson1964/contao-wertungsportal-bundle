@@ -67,6 +67,16 @@
   ELOBASE-Zeile fiel bisher ganz von der Karteikarte (298 Zeilen bei 91 Personen); jetzt entfällt sie nur,
   wenn dieselbe Person im DeWIS-Turnier steht
 
+## Version 1.63.0 (2026-12-11)
+
+* Add: **Mitgliedergruppe gleich nach dem Spieler-Import abgleichen.** Ist der CSV-Import des
+  Mitgliederbestands (`Vereine__Vereinsmitglieder__…`) unter WP | Personen fertig, ordnet das Bundle die
+  „Mitgliedergruppe für DSB-Mitglieder" sofort neu zu, statt bis zum nächsten Monatslauf zu warten. Das
+  Ergebnis steht in der Ergebnisbox der Importseite und im Systemprotokoll. Nach den Dateien der
+  Spielgenehmigungen geschieht nichts (sie enthalten keine Adressen); ohne eingestellte Gruppe auch nicht.
+  Der monatliche Cronjob und `wertungsportal:mitgliedergruppe` bleiben. Nach dem Einspielen nichts weiter
+  zu tun (kein migrate, kein assets:install)
+
 ## Version 1.62.0 (2026-12-07)
 
 * Change: **Ab 01.01.2027 kein Geburtsjahr in den DWZ-Dateien** des Bundles. Die Spalte bzw. das

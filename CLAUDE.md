@@ -490,7 +490,9 @@ Doku `docs/aenderungen.md`, `docs/mitgliedergruppe.md`.
   (Wiedererkennen des Auswerters von nu). Wer eine neue Ausgabe baut: `emails` nehmen, nie `abgleich`.
 - **Unbesetzte Verbände** stehen in `Referentenbaum::baum()` (alle veröffentlichten, nicht
   gelöschten Verbände + DSB); rechnerische Kettenstufen ohne Verband (`L0000`) nicht.
-- **Mitgliedergruppe:** `Helper/Mitgliedergruppe.php`, Cron `monthly` (ohne @), Befehl
+- **Mitgliedergruppe:** `Helper/Mitgliedergruppe.php`, ab 1.63.0 auch am Ende des Mitglieder-CSV-Imports
+  (`PersonenImport::mitgliedergruppeAbgleichen()`, nur Typ `mitglieder`, Meldung als `gruppe` in der
+  JSON-Antwort des letzten Schritts; Prüfstand-Muster `probe_importgruppe.php`), Cron `monthly` (ohne @), Befehl
   `wertungsportal:mitgliedergruppe [--dry-run] [--ids]`. Regel wörtlich nach Frank: E-Mail in
   `persons.email1/2` → Gruppe, sonst weg — unabhängig vom Lizenzstatus. Sicherung „leer": ohne eine
   einzige Adresse im Spielerbestand wird nichts geändert. Prüfstand: Der echte Lauf trifft auch

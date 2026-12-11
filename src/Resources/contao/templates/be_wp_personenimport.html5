@@ -75,6 +75,7 @@
 				<tr><td>Unver&auml;nderte Mitgliedschaften:</td><td style="text-align:right"><span id="wpErgMUnveraendert">0</span></td></tr>
 				<tr><td>&Uuml;bersprungene Zeilen (ohne InterneNr):</td><td style="text-align:right"><span id="wpErgUebersprungen">0</span></td></tr>
 			</table>
+			<p id="wpErgGruppe" style="display:none"></p>
 			<p id="wpErgHinweis">Hinweis: Mehrfachzeilen derselben Person (Mehrfachmitgliedschaften) z&auml;hlen ab der zweiten Zeile als &bdquo;unver&auml;ndert&ldquo;.</p>
 		</div>
 	</fieldset>
@@ -211,6 +212,10 @@
 		}
 		while(!res.fertig);
 
+		// Abgleich der Mitgliedergruppe (nur nach dem Mitgliederbestand und
+		// nur mit eingestellter Gruppe) meldet der letzte Schritt
+		summe.gruppe = res.gruppe || '';
+
 		return summe;
 	}
 
@@ -239,6 +244,8 @@
 			text('wpErgMAktualisiert', summe.mAktualisiert.toLocaleString('de-DE'));
 			text('wpErgMUnveraendert', summe.mUnveraendert.toLocaleString('de-DE'));
 			text('wpErgUebersprungen', summe.uebersprungen.toLocaleString('de-DE'));
+			text('wpErgGruppe', summe.gruppe);
+			zeige('wpErgGruppe', summe.gruppe !== '');
 			zeige('wpErgebnis', true);
 			text('wpStatus', 'Import abgeschlossen.');
 		}
