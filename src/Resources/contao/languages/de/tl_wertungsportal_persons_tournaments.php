@@ -13,6 +13,8 @@ $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['publish_legend']  
 
 // Fields
 $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['tournamentUuid']           = ['Turnier-UUID', 'UUID des Turniers (Referenz auf die Turniertabelle).'];
+$GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['tournamentLabel']          = ['Turnier', 'Name des Turniers, aus der Turniertabelle (WP | Turniere). Dort zu ändern.'];
+$GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['tournamentEnddate']        = ['Turnierende', 'Letzter Tag des Turniers, aus der Turniertabelle (WP | Turniere). Dort zu ändern.'];
 $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['playerUuid']               = ['Spieler-UUID', 'UUID des Spielers in diesem Turnier.'];
 $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['nuLigaPersonId']           = ['nuLiga-Personen-ID', 'ID der Person in nuLiga.'];
 $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments']['firstname']                = ['Vorname', 'Vorname des Spielers.'];
