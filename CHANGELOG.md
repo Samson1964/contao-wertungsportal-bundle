@@ -1,5 +1,13 @@
 # Wertungsportal Changelog
 
+## Version 1.64.0 (2026-12-14)
+
+* Add: **Turnierende in der Turnierhistorie im Backend** (WP | Personen → Turnierhistorie). Die Liste zeigt
+  das Enddatum vor dem Turniernamen. Das Bearbeitungsformular zeigt über der Turnier-UUID die
+  Anzeigefelder „Turnier“ (Name, bisher nur die UUID) und „Turnierende“. Beides kommt aus der Turniertabelle
+  (WP | Turniere) und wird dort geändert; die Turnierhistorie bekommt keine neue Spalte. Format nach dem Datumsformat der Contao-Einstellungen.
+  Nach dem Einspielen nichts weiter zu tun (kein migrate, kein assets:install)
+
 ## Version 1.63.0 (2026-12-11)
 
 * Add: **Mitgliedergruppe gleich nach dem Spieler-Import abgleichen.** Ist der CSV-Import des

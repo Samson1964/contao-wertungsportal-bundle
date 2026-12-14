@@ -17,6 +17,82 @@
 use Contao\DataContainer;
 use Contao\DC_Table;
 
+if (!function_exists('tl_wertungsportal_persons_tournaments_turnierende')) {
+    /**
+     * Formatiert das Enddatum eines Turniers für die Backend-Ausgabe.
+     *
+     * Die Turniertabelle speichert das Datum so, wie es die Schnittstelle
+     * liefert („2025-08-31", Spalte varchar). Ausgegeben wird es im
+     * Datumsformat der Contao-Einstellungen.
+     *
+     * Als Funktion statt als Methode einer Klasse, weil die Datei bei jedem
+     * Laden der DCA eingebunden wird — die Prüfung auf function_exists()
+     * verhindert die doppelte Deklaration, wenn Contao die DCA ein zweites
+     * Mal lädt.
+     *
+     * @param string $datum Datum aus tl_wertungsportal_tournaments.enddate,
+     *                      darf leer sein
+     *
+     * @return string Das formatierte Datum, unverändert der Wert, wenn er sich
+     *                nicht lesen lässt, oder '' bei leerem Wert
+     */
+    function tl_wertungsportal_persons_tournaments_turnierende(string $datum): string
+    {
+        $datum = trim($datum);
+
+        if ('' === $datum) {
+            return '';
+        }
+
+        $zeit = strtotime($datum);
+
+        if (false === $zeit) {
+            return htmlspecialchars($datum);
+        }
+
+        return \Contao\Date::parse(\Contao\Config::get('dateFormat') ?: 'd.m.Y', $zeit);
+    }
+}
+
+if (!function_exists('tl_wertungsportal_persons_tournaments_anzeige')) {
+    /**
+     * Baut ein reines Anzeigefeld des Bearbeitungsformulars mit Turnierdaten.
+     *
+     * Die Turnierhistorie speichert nur die UUID des Turniers; Name und Ende
+     * stehen in tl_wertungsportal_tournaments und werden für die Anzeige von
+     * dort gelesen (ein Datensatz je Formular, daher ohne Zwischenspeicher).
+     * Das Feld hat keine Spalte, beim Speichern geschieht nichts.
+     *
+     * @param DataContainer $dc   Der Datencontainer des Formulars; aus
+     *                            activeRecord kommt die Turnier-UUID
+     * @param string        $feld 'tournamentLabel' (Turniername) oder
+     *                            'tournamentEnddate' (Turnierende); bestimmt
+     *                            auch die Beschriftung aus der Sprachdatei
+     *
+     * @return string HTML des Feldes im Markup eines w50-Widgets; „-“, wenn
+     *                das Turnier fehlt oder der Wert leer ist
+     */
+    function tl_wertungsportal_persons_tournaments_anzeige(DataContainer $dc, string $feld): string
+    {
+        $wert = '';
+
+        if (null !== $dc->activeRecord && $dc->activeRecord->tournamentUuid) {
+            $tournament = \Schachbulle\ContaoWertungsportalBundle\Models\WertungsportalTournamentsModel::findByUuid((string) $dc->activeRecord->tournamentUuid);
+
+            if (null !== $tournament) {
+                $wert = 'tournamentEnddate' === $feld
+                    ? tl_wertungsportal_persons_tournaments_turnierende((string) $tournament->enddate)
+                    : htmlspecialchars((string) $tournament->label);
+            }
+        }
+
+        $label = $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments'][$feld][0] ?? $feld;
+        $hilfe = $GLOBALS['TL_LANG']['tl_wertungsportal_persons_tournaments'][$feld][1] ?? '';
+
+        return '<div class="w50 widget"><h3><label>' . $label . '</label></h3><p style="margin:2px 0;padding:5px 0;">' . ('' !== $wert ? $wert : '-') . '</p>' . ('' !== $hilfe ? '<p class="tl_help tl_tip">' . $hilfe . '</p>' : '') . '</div>';
+    }
+}
+
 $GLOBALS['TL_DCA']['tl_wertungsportal_persons_tournaments'] = [
     // Config
     'config' => [
@@ -40,16 +116,21 @@ $GLOBALS['TL_DCA']['tl_wertungsportal_persons_tournaments'] = [
             'headerFields'          => ['lastname', 'firstname', 'birthyear', 'rating'],
             'disableGrouping'       => true, // Keine Zwischenüberschriften zwischen den Datensätzen
             'panelLayout'           => 'filter;search,limit',
+            // Turniername und -ende stehen nur in tl_wertungsportal_tournaments und
+            // werden je Zeile von dort gelesen. Das Ende steht vorn, damit sich die
+            // Liste wie eine Karteikarte nach der Zeit lesen lässt.
             'child_record_callback' => static function (array $row)
             {
                 $label = $row['tournamentUuid'];
+                $ende = '';
                 $tournament = \Schachbulle\ContaoWertungsportalBundle\Models\WertungsportalTournamentsModel::findByUuid($row['tournamentUuid']);
 
                 if (null !== $tournament) {
                     $label = $tournament->label;
+                    $ende = tl_wertungsportal_persons_tournaments_turnierende((string) $tournament->enddate);
                 }
 
-                return '<div class="tl_content_left">' . $label . ' <span class="wp-meta">(DWZ ' . $row['ratingOld'] . ' &rarr; ' . $row['ratingNew'] . ', ' . $row['numberOfGames'] . ' Partien)</span></div>';
+                return '<div class="tl_content_left">' . ('' !== $ende ? '<span class="wp-meta">' . $ende . '</span> ' : '') . $label . ' <span class="wp-meta">(DWZ ' . $row['ratingOld'] . ' &rarr; ' . $row['ratingNew'] . ', ' . $row['numberOfGames'] . ' Partien)</span></div>';
             },
         ],
         'global_operations' => [
@@ -87,7 +168,7 @@ $GLOBALS['TL_DCA']['tl_wertungsportal_persons_tournaments'] = [
 
     // Palettes
     'palettes' => [
-        'default' => '{tournament_legend},tournamentUuid;{player_legend},playerUuid,nuLigaPersonId,firstname,lastname,birthyear;{club_legend},vkz,memberNo,clubName;{dwz_legend},fideId,playerNo,eloPlayer,ratingOld,indexOld,ratingNew,indexNew,factorK,averageRatingCompetitors,wins,numberOfGames,winsExpected,tournamentPerformance;{publish_legend},published',
+        'default' => '{tournament_legend},tournamentLabel,tournamentEnddate,tournamentUuid;{player_legend},playerUuid,nuLigaPersonId,firstname,lastname,birthyear;{club_legend},vkz,memberNo,clubName;{dwz_legend},fideId,playerNo,eloPlayer,ratingOld,indexOld,ratingNew,indexNew,factorK,averageRatingCompetitors,wins,numberOfGames,winsExpected,tournamentPerformance;{publish_legend},published',
     ],
 
     // Fields
@@ -111,6 +192,21 @@ $GLOBALS['TL_DCA']['tl_wertungsportal_persons_tournaments'] = [
             'inputType' => 'text',
             'eval'      => ['mandatory' => true, 'maxlength' => 36, 'tl_class' => 'w50'],
             'sql'       => "varchar(36) NOT NULL default ''",
+        ],
+
+        // Reine Anzeigefelder (keine Spalten): Name und Ende des Turniers aus
+        // tl_wertungsportal_tournaments. Geändert werden sie dort, nicht hier.
+        'tournamentLabel' => [
+            'input_field_callback' => static function (DataContainer $dc)
+            {
+                return tl_wertungsportal_persons_tournaments_anzeige($dc, 'tournamentLabel');
+            },
+        ],
+        'tournamentEnddate' => [
+            'input_field_callback' => static function (DataContainer $dc)
+            {
+                return tl_wertungsportal_persons_tournaments_anzeige($dc, 'tournamentEnddate');
+            },
         ],
 
         // Felder aus dem Unter-Array "player"
