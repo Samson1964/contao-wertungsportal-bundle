@@ -63,6 +63,37 @@ class API
 	const STOERUNGSCODES = array(502, 503, 504);
 
 	/**
+	 * Erkennt die Sperrseite des Vorschaltdienstes vor nu.
+	 *
+	 * Vor der Schnittstelle von nu sitzt Akamai. Weist Akamai eine Anfrage ab,
+	 * kommt sie gar nicht bei nu an; zurück kommt HTTP 403 mit einer kleinen
+	 * HTML-Seite „Access Denied" (Verweis auf errors.edgesuite.net) statt JSON.
+	 * Das sagt nichts über die angefragten Daten, sondern nur, dass die
+	 * Schnittstelle gerade nicht zu erreichen ist — derselbe Fall wie 503,
+	 * also Notreserve (Zwischenspeicher, dann örtlicher Bestand).
+	 *
+	 * Gefunden am 15.12.2026: Alle Abfragen der DWZ-Liste kamen so zurück.
+	 * Die Turnierseiten liefen schon in den Notbetrieb (dort scheiterte vorher
+	 * der Tokenabruf), Vereine, Spieler und Verbände blieben dagegen leer —
+	 * die DWZ-Liste fragt ohne Token weiter (Übergangsregel) und bekam die
+	 * Sperrseite als gewöhnliche Fehlantwort.
+	 *
+	 * Ein 403 MIT JSON-Inhalt stammt von nu selbst und bleibt ein Fehler.
+	 *
+	 * @param array $result Antwort aus getAPI() bzw. OAuth2Client::callApi()
+	 *                      mit http_code und body (JSON entschlüsselt als
+	 *                      Array, sonst der Rohtext)
+	 *
+	 * @return bool true bei HTTP 403 mit einem Inhalt, der kein JSON ist
+	 */
+	public static function istSperrseite($result)
+	{
+		if(!\is_array($result) || 403 !== (int) ($result['http_code'] ?? 0)) return false;
+
+		return !\is_array($result['body'] ?? null);
+	}
+
+	/**
 	 * Grund der zuletzt gescheiterten Verbindung im Klartext.
 	 * @var string
 	 */
@@ -335,6 +366,14 @@ class API
 		if(\in_array((int) ($result['http_code'] ?? 0), self::STOERUNGSCODES, true))
 		{
 			self::meldeStoerung(array('error_message' => 'Die Schnittstelle meldet HTTP '.(int) $result['http_code'].' - Dienst nicht verfuegbar.'));
+
+			return self::notdaten($cache, $params, true);
+		}
+
+		// Sperrseite des Vorschaltdienstes (Akamai) ebenfalls: siehe istSperrseite()
+		if(self::istSperrseite($result))
+		{
+			self::meldeStoerung(array('error_message' => 'Die Schnittstelle ist gesperrt (HTTP '.(int) $result['http_code'].', Sperrseite des Vorschaltdienstes statt einer Antwort von nu).'));
 
 			return self::notdaten($cache, $params, true);
 		}

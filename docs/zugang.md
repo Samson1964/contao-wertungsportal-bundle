@@ -82,6 +82,21 @@ Der Abruf ohne Token nach einem gescheiterten Tokenabruf ist eine
 nicht stimmen, solange nu die Liste frei ausliefert. Nach der Umstellung kostet
 er je Abruf eine kurze, vergebliche Anfrage und schadet sonst nicht.
 
+## Sperrseite des Vorschaltdienstes (ab 1.64.1)
+
+Vor der Schnittstelle von nu sitzt Akamai. Weist Akamai eine Anfrage ab, kommt
+sie nicht bei nu an; zurück kommt **HTTP 403 mit einer HTML-Seite „Access
+Denied"** (Verweis auf `errors.edgesuite.net`) statt JSON. Das Bundle behandelt
+das wie 502/503/504: **Notbetrieb**, also Zwischenspeicher oder örtlicher
+Bestand mit Hinweis, und eine Zeile im Systemprotokoll („Sperrseite des
+Vorschaltdienstes“). Ein 403 mit JSON-Inhalt kommt von nu selbst und bleibt ein
+Fehler.
+
+Bis 1.64.0 blieben in diesem Fall Vereinssuche, Vereinslisten, Spielersuche und
+Verbandsnavigation leer, und die Karteikarte zeigte den Text der Sperrseite
+(schachbund.de, 15.12.2026). Die Sperre selbst kann nur nu aufheben; die
+„Reference“-Nummer der Sperrseite gehört in die Meldung an den nu-Support.
+
 ## Der Scope
 
 Für die Turniere verlangt nu den Scope `dsb_tournament`, für die DWZ-Liste

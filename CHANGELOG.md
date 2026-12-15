@@ -67,6 +67,15 @@
   ELOBASE-Zeile fiel bisher ganz von der Karteikarte (298 Zeilen bei 91 Personen); jetzt entfällt sie nur,
   wenn dieselbe Person im DeWIS-Turnier steht
 
+## Version 1.64.1 (2026-12-15)
+
+* Fix: **Sperrseite vor der nu-Schnittstelle weckt den Notbetrieb.** Akamai, der Vorschaltdienst von nu,
+  weist Anfragen derzeit mit HTTP 403 und einer HTML-Seite „Access Denied" ab. Bis 1.64.0 galt das als
+  gewöhnliche Fehlantwort: Vereinssuche, Vereinslisten, Spielersuche und Verbandsnavigation blieben leer,
+  die Karteikarte zeigte den Text der Sperrseite. Jetzt wie bei 502/503/504 Zwischenspeicher bzw. örtlicher
+  Bestand mit Hinweis und eine Zeile im Systemprotokoll (`API::istSperrseite()`). Ein 403 mit JSON von nu
+  bleibt ein Fehler. Die Sperre selbst muss nu aufheben. Nach dem Einspielen nichts weiter zu tun
+
 ## Version 1.64.0 (2026-12-14)
 
 * Add: **Turnierende in der Turnierhistorie im Backend** (WP | Personen → Turnierhistorie). Die Liste zeigt
