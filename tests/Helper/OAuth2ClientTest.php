@@ -434,6 +434,34 @@ class OAuth2ClientTest extends TestCase
 	}
 
 	/**
+	 * Jeder Abruf bei nu — Tokenanfrage, Schnittstelle, Zip-Download — weist
+	 * sich mit OAuth2Client::USER_AGENT aus (ab 1.64.2). Bis 1.64.1 ging cURL
+	 * namenlos hinaus; Akamai vor nu sperrte am 15.12.2026 den Server von
+	 * schachbund.de, und eine fehlende Kennung kommt als Grund in Frage.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function testKennungBeiJedemAbruf(): void
+	{
+		$basis = $this->starte(array('dwzliste_offen' => false), true);
+		$client = new OAuth2Client();
+
+		$this->assertSame(200, $client->callApiWithRefresh($basis.'/dwz/dwzliste/clubs?vkz=10614')['http_code']);
+		$this->assertSame(200, $client->callApiWithRefresh($basis.'/dwz/tournaments?searchString=x')['http_code']);
+		$ergebnis = OAuth2Client::herunterladen(OAuth2Client::downloadAdresse('LV-0-dwzliste.zip'), $this->wurzel.'/LV-0.zip');
+		$this->assertTrue($ergebnis['success'], $ergebnis['error']);
+
+		$anfragen = $this->anfragen();
+		$this->assertSame(array('token', 'abruf'), array_values(array_unique(array_column($anfragen, 'art'))), 'Tokenanfragen und Abrufe kamen an');
+		$this->assertCount(5, $anfragen, 'zwei Token, zwei Abrufe, ein Download');
+
+		foreach ($anfragen as $anfrage) {
+			$this->assertSame(OAuth2Client::USER_AGENT, $anfrage['agent'], $anfrage['art'].' '.($anfrage['pfad'] ?? ''));
+		}
+	}
+
+	/**
 	 * Die Zip-Downloads der DWZ-Liste mit Token; ohne Zugangsdaten eine klare
 	 * Meldung und kein zweiter Versuch.
 	 *

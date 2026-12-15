@@ -176,6 +176,24 @@ class OAuth2Client
 	const FEHLER_WIEDERHOLBAR = array(16, 18, 52, 55, 56, 92);
 
 	/**
+	 * Kennung (User-Agent), mit der sich jeder Abruf bei nu ausweist —
+	 * Token, Schnittstelle und Zip-Downloads (ab 1.64.2).
+	 *
+	 * Bis 1.64.1 ging cURL ganz ohne User-Agent hinaus. Vor nu sitzt Akamai,
+	 * und dessen Bot-Abwehr behandelt namenlose Aufrufer gern als verdächtig:
+	 * Am 15.12.2026 bekam der Server von schachbund.de nur noch die
+	 * Sperrseite „Access Denied" (HTTP 403), während andere Adressen
+	 * durchkamen. Ob die fehlende Kennung der Grund war, ist nicht belegt —
+	 * eine benannte Kennung macht die Abrufe aber für nu in den Protokollen
+	 * zuordenbar und läßt sich in einer Freigaberegel nennen.
+	 *
+	 * Bewußt ohne Fassungsnummer: Das Bundle wird auf dem Server auch von Hand
+	 * kopiert, Composers Angabe wäre dann veraltet. Eine Änderung der
+	 * Kennung vorher mit nu absprechen, falls dort eine Regel darauf beruht.
+	 */
+	const USER_AGENT = 'DSB-Wertungsportal (schachbulle/contao-wertungsportal-bundle)';
+
+	/**
 	 * Tokendaten für die Dauer dieses Prozesses, je Tokendatei (= je Zugang).
 	 *
 	 * Zweite Verteidigungslinie neben der Datei: Läßt sich die Datei nicht
@@ -549,6 +567,7 @@ class OAuth2Client
 			CURLOPT_POST           => true,
 			CURLOPT_POSTFIELDS     => http_build_query($postFields),
 			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_USERAGENT      => self::USER_AGENT,
 			CURLOPT_HTTPHEADER     => [
 				'Content-Type: application/x-www-form-urlencoded',
 				'Accept: application/json',
@@ -1113,6 +1132,7 @@ class OAuth2Client
 			curl_setopt_array($ch, array
 			(
 				CURLOPT_FILE           => $fp,
+				CURLOPT_USERAGENT      => self::USER_AGENT,
 				CURLOPT_HTTPHEADER     => $kopf,
 				CURLOPT_TIMEOUT        => 3600,
 				CURLOPT_FOLLOWLOCATION => true,
@@ -1229,6 +1249,7 @@ class OAuth2Client
 
 		$options = [
 			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_USERAGENT      => self::USER_AGENT,
 			CURLOPT_HTTPHEADER     => $headers,
 			// Wartezeit aus den Einstellungen (Voreinstellung 30 Sekunden).
 			// CONNECTTIMEOUT zusätzlich: Antwortet der Server gar nicht mehr,

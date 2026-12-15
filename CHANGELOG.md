@@ -67,6 +67,15 @@
   ELOBASE-Zeile fiel bisher ganz von der Karteikarte (298 Zeilen bei 91 Personen); jetzt entfällt sie nur,
   wenn dieselbe Person im DeWIS-Turnier steht
 
+## Version 1.64.2 (2026-12-15)
+
+* Change: **Abrufe bei nu tragen eine Kennung (User-Agent)** `DSB-Wertungsportal (schachbulle/contao-wertungsportal-bundle)`
+  — Tokenanfragen, Schnittstelle und Zip-Downloads (`OAuth2Client::USER_AGENT`). Bis 1.64.1 gingen sie ganz
+  ohne User-Agent hinaus. Am 15.12.2026 sperrte Akamai vor nu den Server von schachbund.de (HTTP 403 für Token
+  und Abfragen), während andere Adressen durchkamen; ob die fehlende Kennung der Grund war, ist nicht belegt.
+  Die Kennung macht die Abrufe für nu zuordenbar und läßt sich in einer Freigabe nennen. Nach dem Einspielen
+  nichts weiter zu tun
+
 ## Version 1.64.1 (2026-12-15)
 
 * Fix: **Sperrseite vor der nu-Schnittstelle weckt den Notbetrieb.** Akamai, der Vorschaltdienst von nu,

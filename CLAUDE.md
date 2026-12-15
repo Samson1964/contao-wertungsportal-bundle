@@ -231,7 +231,9 @@ zurück — **ohne Ablaufprüfung** (`Cache::isCached($key, true)` /
   Fehler der Schnittstelle (404, 500 …) bleiben Fehler. Ausnahmen: Tokenfehler,
   502/503/504 (`STOERUNGSCODES`) und seit 1.64.1 die **Sperrseite von Akamai**
   (HTTP 403 ohne JSON, `API::istSperrseite()`; am 15.12.2026 kam so jede
-  Abfrage zurück, Vereine/Spieler/Verbände blieben leer).
+  Abfrage zurück, Vereine/Spieler/Verbände blieben leer). Gesperrt war nur die
+  Serveradresse von schachbund.de; seit 1.64.2 tragen alle Abrufe bei nu den
+  User-Agent `OAuth2Client::USER_AGENT` (vorher keinen; Zusammenhang unbelegt).
 - Nach einem gescheiterten Abruf bekommt der Eintrag eine **Notfrist**
   (`API::NOTFRIST` = 300 s), sonst wartet jeder Seitenaufruf erneut die volle
   Zeit. Der ursprüngliche Speicherzeitpunkt wandert als `notstand` im Payload
