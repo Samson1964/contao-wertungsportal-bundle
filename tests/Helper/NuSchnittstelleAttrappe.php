@@ -59,6 +59,7 @@ if ('/auth/token' === $pfad) {
 		'grant'  => $art,
 		'client' => $kennung,
 		'scope'  => array_key_exists('scope', $felder) ? (string) $felder['scope'] : null,
+		'agent'  => (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''),
 	));
 
 	$daten = $konfig['kennungen'][$kennung] ?? null;
@@ -108,7 +109,7 @@ if ('' === $kopf && function_exists('getallheaders')) {
 $token = preg_match('/^Bearer (.+)$/', $kopf, $treffer) ? $treffer[1] : '';
 $kennung = '' !== $token ? (string) preg_replace('/-zugang-\d+$/', '', $token) : '';
 
-$protokoll(array('art' => 'abruf', 'pfad' => $pfad, 'token' => $token));
+$protokoll(array('art' => 'abruf', 'pfad' => $pfad, 'token' => $token, 'agent' => (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')));
 
 $bereich = 0 === strpos($pfad, '/rs/dwz/dwzliste') ? 'dwzliste' : (0 === strpos($pfad, '/rs/dwz/') ? 'turniere' : '');
 

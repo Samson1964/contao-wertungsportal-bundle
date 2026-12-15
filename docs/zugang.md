@@ -96,6 +96,19 @@ Bis 1.64.0 blieben in diesem Fall Vereinssuche, Vereinslisten, Spielersuche und
 Verbandsnavigation leer, und die Karteikarte zeigte den Text der Sperrseite
 (schachbund.de, 15.12.2026). Die Sperre selbst kann nur nu aufheben; die
 „Reference“-Nummer der Sperrseite gehört in die Meldung an den nu-Support.
+Entschlüsseln kann sie nur nu (Akamai Control Center → Test & troubleshoot →
+Edge Diagnostics → „Translate Error String“); aus der Nummer selbst ist nur der
+Zeitpunkt abzulesen (dritter Teil, Unix-Zeit).
+
+## Kennung der Abrufe (ab 1.64.2)
+
+Jeder Abruf bei nu — Tokenanfrage, Schnittstelle, Zip-Download — schickt den
+User-Agent `DSB-Wertungsportal (schachbulle/contao-wertungsportal-bundle)`
+(`OAuth2Client::USER_AGENT`). Bis 1.64.1 gingen die Abrufe ohne User-Agent
+hinaus. Am 15.12.2026 war der Server von schachbund.de bei Akamai gesperrt,
+während andere Adressen durchkamen; ob die fehlende Kennung der Grund war, ist
+nicht belegt. Wer die Kennung ändert, spricht das vorher mit nu ab, falls dort
+eine Freigabe auf ihr beruht.
 
 ## Der Scope
 
