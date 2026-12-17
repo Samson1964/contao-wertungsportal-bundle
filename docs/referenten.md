@@ -78,6 +78,15 @@ tiefer; in den übrigen Landesverbänden fällt sie mit dem Landesverband
 zusammen. Unter der Rangliste steht in solchen Fällen „Für diesen Verband ist
 niemand gesondert eingetragen; zuständig ist …".
 
+**DBSB und Schwalbe (ab 1.64.3):** Die Verbandsnavigation führt sie als `L00`
+und `M00`, im Vereinsbestand und bei nu stehen sie aber unter `L0001` und
+`M0001` (einen Eintrag `L0000`/`M0000` gibt es nicht). Der Referent wird
+deshalb unter **L0001** bzw. **M0001** eingetragen; die Rangliste `L00`
+findet ihn dort über die Kette `L0000` → `L0001` → `00000` und zeigt ihn als
+Referenten des Verbandes selbst, ohne den Satz „niemand gesondert
+eingetragen". Bis 1.64.2 sprang die Kette von `L0000` direkt zum DSB, und die
+Rangliste hieß „Unbekannter Verband".
+
 ## Zuständiger Wertungsreferent in den Ausgaben (ab 1.53.0)
 
 | Ansicht | Angabe von nu | Wo er steht |
