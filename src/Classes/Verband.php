@@ -148,16 +148,23 @@ class Verband extends \Contao\Module
 			/*********************************************************
 			 * Verbandsname ermitteln
 			*/
+			// Kennziffer des Eintrags bei nu: für L00 (DBSB) und M00 (Schwalbe)
+			// L0001/M0001, sonst die fünfstellige Fassung (ab 1.64.3; vorher
+			// immer $zps.'00' — L0000 gibt es nicht, die Seite hieß dann
+			// „Unbekannter Verband")
+			$eintrag = \Schachbulle\ContaoWertungsportalBundle\Helper\Helper::verbandseintrag($zps);
 			$param = array
 			(
 				'funktion' => 'Vereinsname',
-				'cachekey' => $zps.'00',
-				'zps'      => $zps.'00'
+				'cachekey' => $eintrag,
+				'zps'      => $eintrag
 			);
 			$resultVerein = \Schachbulle\ContaoWertungsportalBundle\Helper\API::autoQuery($param); // Abfrage ausführen
 			// Wie in Verein.php: body kann eine Zeichenkette sein (HTML-Fehlerseite)
 			$datenVerband = \Schachbulle\ContaoWertungsportalBundle\Helper\Helper::datensaetze($resultVerein);
-			$verbandsname = $zps == '000' ? 'Deutscher Schachbund' : (!empty($datenVerband[0]['clubName']) ? $datenVerband[0]['clubName'] : 'Unbekannter Verband');
+			// Rückfall auf den Namen aus der Verbandsnavigation (dieselbe Quelle
+			// wie der Titel des Suchformulars), erst dann „Unbekannter Verband"
+			$verbandsname = $zps == '000' ? 'Deutscher Schachbund' : (!empty($datenVerband[0]['clubName']) ? $datenVerband[0]['clubName'] : ($verbaende[$zps]['name'] ?? 'Unbekannter Verband'));
 
 			/*********************************************************
 			 * Rangliste für das Template aufbereiten

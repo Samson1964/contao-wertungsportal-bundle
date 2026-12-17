@@ -178,6 +178,9 @@ class Referentenbaum
 	 * der jemand eingetragen ist — mitsamt der Angabe, welche das war, damit
 	 * die Ausgabe „zuständig über den Landesverband" kenntlich machen kann.
 	 *
+	 * Für den DBSB (L00) und die Schwalbe (M00) zählt seit 1.64.3 auch der
+	 * Eintrag L0001/M0001 als der Verband selbst (Helper::vkzKette()).
+	 *
 	 * @param  string $vkz Kennziffer, ganz oder verkürzt (300 wie 30000)
 	 * @return array       vkz, name, ersatzweise (bool) und referenten;
 	 *                     referenten ist leer, wenn niemand eingetragen ist
@@ -195,7 +198,9 @@ class Referentenbaum
 			(
 				'vkz'         => $stufe,
 				'name'        => self::verbandsname($stufe),
-				'ersatzweise' => ($stufe !== $gesucht),
+				// L0001 ist der Eintrag des DBSB selbst (Helper::verbandseintrag),
+				// keine übergeordnete Ebene — also nicht „ersatzweise"
+				'ersatzweise' => ($stufe !== $gesucht && $stufe !== \Schachbulle\ContaoWertungsportalBundle\Helper\Helper::verbandseintrag($gesucht)),
 				'referenten'  => $alle[$stufe],
 			);
 		}

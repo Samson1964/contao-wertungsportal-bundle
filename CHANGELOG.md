@@ -1,5 +1,15 @@
 # Wertungsportal Changelog
 
+## Version 1.64.3 (2026-12-17)
+
+* Fix: **Rangliste des DBSB (`/dwz-verbaende/L00`) zeigte den falschen Wertungsreferenten und „Unbekannter
+  Verband"** — der Referent ist unter L0001 eingetragen (so steht der DBSB im Vereinsbestand und bei nu), die
+  Rangliste fragte aber nach L0000 und landete beim DSB („Für diesen Verband ist niemand gesondert eingetragen").
+  `Helper::vkzKette()` führt nach L0000/M0000 jetzt L0001/M0001 (`Helper::SONDERVERBAENDE`), und
+  `Referentenbaum::zustaendig()` wertet diesen Eintrag als den Verband selbst. Den Namen für Titel und
+  Überschrift holt die Rangliste unter `Helper::verbandseintrag()` (L0001 statt L0000), ersatzweise aus der
+  Verbandsnavigation. Gilt ebenso für die Schwalbe (M00/M0001). Nach dem Einspielen nichts weiter zu tun
+
 ## Version 1.64.2 (2026-12-15)
 
 * Change: **Abrufe bei nu tragen eine Kennung (User-Agent)** `DSB-Wertungsportal (schachbulle/contao-wertungsportal-bundle)`

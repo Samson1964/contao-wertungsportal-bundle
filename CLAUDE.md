@@ -449,7 +449,11 @@ Doku `docs/referenten.md`. `tl_wertungsportal_referenten.adresse` verweist auf `
   `clubVkz = '00000'` im Vereinsbestand und überschrieb die Beschriftung. Beide Abfragen
   (`Referenten::getVerbaende`, `Referentenbaum::verbandsname`) schließen `00000` aus.
 - `Helper::vkzKette()` hat seit 1.53.0 die Stufe „erste zwei Stellen + 000" (Bayern/Sachsen:
-  27100 → 27000 → 20000). `Referentenbaum::verschachtelt()` (Baum-Modul) nutzt dieselben Stufen,
+  27100 → 27000 → 20000). Seit 1.64.3 folgt auf L0000/M0000 der Eintrag L0001/M0001
+  (`Helper::SONDERVERBAENDE`, `verbandseintrag()`): DBSB und Schwalbe heißen in der Navigation L00/M00,
+  stehen bei nu und im Bestand aber unter L0001/M0001 — dort ist auch der Referent eingetragen.
+  `vkzVoll()` NICHT auf L0001 umbiegen: `Verbandsvereine` (/verein/L00) zeigte L0001 sonst nicht mehr
+  als Untergliederung mit den Mitgliedern. `Referentenbaum::verschachtelt()` (Baum-Modul) nutzt dieselben Stufen,
   aber selbst gebildet — `Helper` erbt von `Contao\Frontend` und ist in Unit-Tests nicht ladbar.
 - In Templates **immer `\Contao\FrontendTemplate`**, nie `\FrontendTemplate` — die globalen
   Klassennamen gibt es in Contao 5 nicht (brach bis 1.52.0 die Verbandsrangliste unter 5 ab).

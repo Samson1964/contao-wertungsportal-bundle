@@ -20,6 +20,16 @@ class Helper extends \Contao\Frontend
 	const KURZER_NACHNAME = 3;
 
 	/**
+	 * Verbände, die bei nu nicht unter ihrer rechnerischen Kennziffer stehen
+	 * (ab 1.64.3). Die Verbandsnavigation führt den DBSB als „L00" und die
+	 * Schwalbe als „M00"; einen Eintrag L0000/M0000 gibt es aber weder in der
+	 * Vereinsliste von nu noch im Vereinsbestand — dort heißen beide L0001
+	 * und M0001 (nu führt sie als Vereine mit Mitgliedern). Unter diesen
+	 * Kennziffern stehen deshalb Name und Wertungsreferent.
+	 */
+	const SONDERVERBAENDE = array('L0000' => 'L0001', 'M0000' => 'M0001');
+
+	/**
 	 * Current object instance
 	 * @var object
 	 */
@@ -1370,6 +1380,29 @@ class Helper extends \Contao\Frontend
 	}
 
 	/**
+	 * Liefert die Kennziffer, unter der ein Verband in der Vereinsliste von nu
+	 * und im Vereinsbestand tatsächlich steht (ab 1.64.3).
+	 *
+	 * Gewöhnlich ist das die fünfstellige Fassung (300 → 30000). Für den DBSB
+	 * (L00) und die Schwalbe (M00) ist es L0001 bzw. M0001, siehe
+	 * SONDERVERBAENDE — unter L0000 lieferte die Namensabfrage nichts, und
+	 * die Verbandsrangliste hieß „Unbekannter Verband".
+	 *
+	 * vkzVoll() bleibt bewusst unverändert: Die Vereinsseite /verein/L00
+	 * zeigt L0001 als Untergliederung mit den Mitgliedern; hielte sie L0001
+	 * für den Verband selbst, verschwände dieser Verweis.
+	 *
+	 * @param  string $vkz Verbands-VKZ, ganz oder verkürzt (L00 wie L0000)
+	 * @return string      Kennziffer des Eintrags bei nu
+	 */
+	public static function verbandseintrag($vkz)
+	{
+		$voll = self::vkzVoll($vkz);
+
+		return self::SONDERVERBAENDE[$voll] ?? $voll;
+	}
+
+	/**
 	 * Liefert die Gliederungsebene einer Verbands-VKZ.
 	 *
 	 * Die Kennziffer ist gestaffelt: erste Stelle Landesverband, Stelle 2–3
@@ -1406,6 +1439,11 @@ class Helper extends \Contao\Frontend
 	 * Landesverbänden fällt die Zwischenstufe mit dem Landesverband zusammen
 	 * (10000) und verschwindet als Wiederholung.
 	 *
+	 * Seit 1.64.3 folgt auf L0000 und M0000 der Eintrag L0001 bzw. M0001
+	 * (SONDERVERBAENDE): Der Referent des DBSB ist unter L0001 eingetragen,
+	 * die Verbandsrangliste fragt aber nach L00 — vorher sprang die Kette
+	 * von L0000 direkt zum DSB.
+	 *
 	 * @param  string $vkz Kennziffer, ganz oder verkürzt
 	 * @return array       Kennziffern von unten nach oben, ohne Wiederholungen
 	 */
@@ -1413,6 +1451,8 @@ class Helper extends \Contao\Frontend
 	{
 		$vkz = self::vkzVoll($vkz);
 		$kette = array($vkz);
+
+		if(isset(self::SONDERVERBAENDE[$vkz])) $kette[] = self::SONDERVERBAENDE[$vkz];
 
 		if(strlen($vkz) === 5)
 		{
